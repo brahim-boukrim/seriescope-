@@ -15,7 +15,7 @@
     <section class="px-4 py-8 text-white">
         <h1 class="text-3xl font-bold">Explore les séries TV</h1>
         <p class="text-md text-gray-400">Retrouve tes séries préférées et enrichis le catalogue.</p>
-        <form class=" border-2 border-[#393939] p-2 rounded-xl mt-3 flex flex-col justify-between gap-1">
+        <form id="form" class=" border-2 border-[#393939] p-2 rounded-xl mt-3 flex flex-col justify-between gap-1">
             <h2>Ajouter une série</h2>
             <p class="text-md text-gray-400">Les champs marqués d’un * sont obligatoires.</p>
             <div class="grid grid-cols-1 gap-1.5 md:grid-cols-3">
@@ -41,7 +41,7 @@
         <h2 class="font-bold text-2xl">Catalogue des séries</h2>
         <p class=" text-md text-gray-400">Recherche par nom ou explore un genre.</p>
 
-        <form id="form" class=" border-2 border-[#393939] p-2 rounded-xl mt-3 grid grid-cols-1 gap-1.5 md:grid-cols-2">
+        <form id="form2" class=" border-2 border-[#393939] p-2 rounded-xl mt-3 grid grid-cols-1 gap-1.5 md:grid-cols-2">
             <div class="flex flex-col justify-end md:col-span-3">
                 <label class="text-xl" >Recherche</label>
                 <input id="lookup" class="border-2 border-[#393939] rounded-md p-1.5" type="text" placeholder="Ex. Breaking Bad">
@@ -72,8 +72,23 @@
         <div id="show" class="grid grid-cols-1  gap-5 text-white  md:grid-cols-3">
            
         </div>
-        <div class="w-full py-2 text-white flex justify-center text-3xl " id="empty">no result was found !</div>
+        <div class="w-full py-2 text-white flex justify-center text-3xl " id="empty">loading ...</div>
     </section>
+    <dialog id="details" class="relative m-auto w-[90%] max-w-md overflow-hidden rounded-2xl bg-[#191919] p-0 text-white backdrop:bg-black/70 md:max-w-xl lg:max-w-2xl">
+        <button id="d-close" class="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white" aria-label="Fermer">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+        <img id="d-img" class="h-48 max-h-[35vh] w-full object-cover md:h-64 lg:h-80">
+        <div class="flex flex-col gap-2 p-4">
+            <h3 id="d-title" class="text-2xl font-bold"></h3>
+            <div id="d-genres" class="flex flex-wrap gap-2"></div>
+            <p id="d-lang" class="text-gray-400"></p>
+            <div id="d-summary" class="max-h-32 overflow-y-auto text-gray-300 md:max-h-40"></div>
+            <a id="d-link" target="_blank" class="mt-2 w-fit rounded-md bg-white px-3 py-2 text-black" hidden>
+                <i class="fa-solid fa-arrow-up-right-from-square"></i> Voir sur TVmaze
+            </a>
+        </div>
+    </dialog>
     
     <script type="module" src="src/main.js"></script>
 </body>

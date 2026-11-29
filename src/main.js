@@ -9,7 +9,9 @@ const searche=document.querySelector("#lookup")
 const genre=document.querySelector("#filtre")
 const language=document.querySelector("#language")
 const submit=document.querySelector("#submit")
-const form=document.querySelector("#form")
+const form2=document.querySelector("#form2")
+const empty=document.querySelector("#empty")
+
 
 
 
@@ -17,7 +19,11 @@ const form=document.querySelector("#form")
 
 
 async function init() { 
+    empty.hidden=false
+    
     const data=await filter(getAll,searche.value)
+    empty.hidden=true
+    empty.textContent="no result was found !"
     afichier(data,show,empty)
     makefilter(await getAll(),filtre,language)
     genre.addEventListener("change",async ()=>{
@@ -43,7 +49,7 @@ async function init() {
             add(e,searche.value,genre.value,language.value)
         }
     })
-    form.addEventListener("reset", ()=>{
+    form2.addEventListener("reset", ()=>{
         setTimeout(async()=>{
             const dataFiltered=await filter(getAll,searche.value,genre.value,language.value)
         afichier(dataFiltered,show,empty)
