@@ -8,24 +8,28 @@ Catalogue de séries TV pour explorer, rechercher et enrichir une bibliothèque 
 
 ## 📋 Planning Jira
 
-![alt text](image-2.png)
+![Planning Jira](image-2.png)
 
 ---
 
 ## À propos
 
-Sériescope affiche une liste de séries récupérées depuis l'API TVMaze. Tu peux chercher une série par son nom, filtrer par genre, afficher plus de séries à la demande et ajouter tes propres séries au catalogue. Le site est conçu **mobile first** et s'adapte aux écrans plus grands.
+Sériescope affiche un catalogue de séries récupéré depuis une API. Tu peux chercher une série par son nom, filtrer par genre et par langue, voir les détails d'une série dans une fenêtre pop-up, puis ajouter, modifier et supprimer tes propres séries. Le site est conçu **mobile first** et s'adapte aux écrans plus grands.
 
 ## Fonctionnalités
 
 - **Interface mobile first** : une colonne sur mobile, trois colonnes sur desktop.
 - **Affichage des séries** : chaque carte montre l'affiche, le nom, les genres (badges) et un résumé.
-- **Ajout d'une série** via un formulaire : nom, genre(s) séparés par des virgules, description facultative et photo.
-- **Validation du formulaire** : les champs obligatoires (nom, genres) doivent être remplis, sinon un message d'erreur s'affiche.
-- **Sauvegarde locale** : les séries ajoutées sont enregistrées dans le `localStorage` et restent après un rechargement.
+- **Pop-up de détails** : un clic sur une carte ouvre une fenêtre (`<dialog>`) avec l'affiche, les genres, la langue, le résumé complet et un lien vers TVmaze. Elle se ferme avec la croix, la touche Échap ou un clic à l'extérieur.
+- **Ajout d'une série** via un formulaire : nom, genre(s) séparés par des virgules, langue et description.
+- **Modification** d'une série avec l'icône crayon : le formulaire se remplit avec les données de la carte.
+- **Suppression** d'une série avec l'icône corbeille, après confirmation.
+- **Validation du formulaire** : si les champs obligatoires ne sont pas remplis, une alerte s'affiche.
 - **Recherche** par nom, en temps réel.
-- **Filtre par genre** : la liste des genres se remplit avec les séries affichées.
-- **Pagination** : le bouton « show more » affiche 10 séries de plus, et le compteur indique le nombre de séries affichées.
+- **Filtres** par genre et par langue. Ils fonctionnent ensemble avec la recherche, et le dernier choix est gardé dans le `localStorage`.
+- **Bouton Réinitialiser** pour remettre la recherche et les filtres à zéro.
+- **Compteur** du nombre de séries affichées et message quand aucun résultat n'est trouvé.
+- **Gestion des erreurs** : chaque appel à l'API est protégé, et une alerte claire s'affiche si le serveur est injoignable, trop lent ou renvoie une erreur (404, 500…).
 
 ## Technologies
 
@@ -33,20 +37,33 @@ Sériescope affiche une liste de séries récupérées depuis l'API TVMaze. Tu p
 |---|---|
 | HTML5 | Structure de la page |
 | [Tailwind CSS](https://tailwindcss.com/) | Mise en forme (CSS compilé dans `dist/output.css`) |
-| JavaScript (vanilla) | Logique de l'application (DOM, `fetch`, `localStorage`) |
-| [API TVMaze](https://www.tvmaze.com/api) | Source des données des séries |
+| JavaScript (vanilla, modules ES6) | Logique de l'application (DOM, `localStorage`) |
+| [Axios](https://axios-http.com/) | Appels à l'API |
 | [Font Awesome](https://fontawesome.com/) | Icônes |
+| Git / GitHub | Versionnement, branches et Pull Requests |
 
 ## Structure du projet
 
 ```
 seriescope-/
-├── src/                  # Fichiers sources Tailwind
+├── src/
+│   ├── data/
+│   │   └── store.js          # État partagé (filtres sauvegardés, mode édition)
+│   ├── services/
+│   │   ├── api.js            # Instance Axios et messages d'erreur
+│   │   └── serieService.js   # Fonctions d'accès à l'API (getAll, create, update, remove…)
+│   ├── ui/
+│   │   ├── cards.js          # Affichage des cartes, pop-up, modification, suppression
+│   │   ├── filters.js        # Génération des filtres genre et langue
+│   │   ├── form.js           # Formulaire d'ajout
+│   │   └── notify.js
+│   └── main.js               # Point d'entrée : chargement, recherche, filtres, reset
+├── tailwind/
+│   └── input.css             # Fichier source Tailwind
 ├── dist/
-│   └── output.css        # CSS Tailwind compilé
-├── index.html            # Page principale
-├── index.js              # Logique : affichage, ajout, filtre, recherche, pagination
-├── tailwind.config.js    # Configuration Tailwind
+│   └── output.css            # CSS Tailwind compilé
+├── index.html                # Page principale
+├── tailwind.config.js
 ├── package.json
 └── package-lock.json
 ```
@@ -66,30 +83,55 @@ seriescope-/
    npm install
    ```
 
-3. Ouvrir `index.html` dans le navigateur, ou lancer un serveur local (par exemple avec l'extension **Live Server** de VS Code).
+3. Compiler le CSS Tailwind (laisse cette commande tourner pendant que tu travailles) :
 
-Une connexion internet est nécessaire pour charger les séries depuis l'API TVMaze et les icônes Font Awesome.
+   ```bash
+   npx @tailwindcss/cli -i ./tailwind/input.css -o ./dist/output.css --watch
+   ```
+
+4. Lancer un serveur local, par exemple avec l'extension **Live Server** de VS Code. Le projet utilise des modules ES6, donc il ne fonctionne pas en ouvrant `index.html` directement.
+
+Une connexion internet est nécessaire pour appeler l'API et charger les icônes Font Awesome.
 
 ## Utilisation
 
+**Voir les détails**
+
+- Cliquer sur une carte pour ouvrir la pop-up.
+
 **Ajouter une série**
 
-1. Remplir le **nom** et le ou les **genres** (séparés par des virgules, par exemple `Drame, Comédie`).
-2. Ajouter une description et une photo si tu veux.
-3. Cliquer sur **Ajouter la série**. Elle apparaît en premier dans le catalogue.
+1. Remplir le **nom**, le ou les **genres** (séparés par des virgules, par exemple `Drame, Comédie`) et la **langue**.
+2. Ajouter une description si tu veux.
+3. Cliquer sur **Ajouter la série**.
+
+**Modifier ou supprimer**
+
+- Cliquer sur le crayon d'une carte, changer les champs du formulaire, puis cliquer sur **modifier**.
+- Cliquer sur la corbeille et confirmer pour supprimer.
 
 **Rechercher et filtrer**
 
 - Taper dans le champ **Recherche** pour filtrer par nom.
-- Choisir un **Genre** dans la liste déroulante pour ne voir que ce genre. Les deux filtres fonctionnent ensemble.
+- Choisir un **Genre** et/ou une **Langue** dans les listes déroulantes. Les trois filtres fonctionnent ensemble.
+- Cliquer sur **Réinitialiser** pour tout remettre à zéro.
 
-**Afficher plus**
+## API
 
-- Cliquer sur **show more** pour charger 10 séries de plus.
+Les données viennent de l'API `https://seriescope-api.vercel.app/api`.
 
-## Source des données
+| Méthode | Route | Usage |
+|---|---|---|
+| GET | `/series` | Liste des séries (paramètres `name`, `genre`, `language`) |
+| GET | `/series/:id` | Détail d'une série |
+| POST | `/series` | Ajouter une série |
+| PATCH | `/series/:id` | Modifier une série |
+| DELETE | `/series/:id` | Supprimer une série |
+| POST | `/reset` | Remettre les données de départ |
 
-Les séries viennent de l'API publique [TVMaze](https://www.tvmaze.com/api) (`https://api.tvmaze.com/shows?page=0`).
+## Workflow Git
+
+Le projet suit un workflow par branches : chaque fonctionnalité est développée dans une branche `feat/...`, fusionnée dans `dev` via une Pull Request, puis `dev` est fusionnée dans `main`.
 
 ## Auteur
 
